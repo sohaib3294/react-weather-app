@@ -1,0 +1,17 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>React Weather App</title>
+<script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<style>body{font-family:system-ui;display:grid;place-items:center;min-height:100vh;margin:0;background:linear-gradient(135deg,#0f2027,#2c5364);color:#fff}.card{background:rgba(255,255,255,.1);padding:2rem;border-radius:16px;text-align:center;width:min(92vw,380px)}input,button{padding:.7rem;border:0;border-radius:8px}button{background:#ffb703;cursor:pointer}</style></head>
+<body><div id="root"></div><script type="text/babel">
+function App(){const[city,setCity]=React.useState('Lahore');const[data,setData]=React.useState(null);const[err,setErr]=React.useState('');
+async function search(){setErr('');try{const g=await(await fetch('https://geocoding-api.open-meteo.com/v1/search?name='+encodeURIComponent(city)+'&count=1')).json();
+if(!g.results)throw new Error('City not found');const{latitude,longitude,name,country}=g.results[0];
+const w=await(await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current=temperature_2m,relative_humidity_2m,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min&timezone=auto`)).json();
+setData({name,country,cur:w.current,daily:w.daily});}catch(e){setErr(e.message);}}
+React.useEffect(()=>{search();},[]);
+return(<div className="card"><h1>Weather Prediction</h1><input value={city} onChange={e=>setCity(e.target.value)}/> <button onClick={search}>Search</button>
+{err&&<p>{err}</p>}{data&&<div><h2>{data.name}, {data.country}</h2><p>Now: {data.cur.temperature_2m}°C · Humidity {data.cur.relative_humidity_2m}% · Wind {data.cur.wind_speed_10m} km/h</p>
+<h3>7-day forecast</h3>{data.daily.time.map((d,i)=><p key={d}>{d}: {data.daily.temperature_2m_min[i]}°C – {data.daily.temperature_2m_max[i]}°C</p>)}</div>}</div>);}
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script></body></html>
